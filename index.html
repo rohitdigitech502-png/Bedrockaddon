@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BedrockHub - Download & Upload Minecraft Bedrock Addons (.mcaddon)</title>
+  <meta name="description" content="Free Minecraft Bedrock Edition addons, behavior packs, texture packs, and custom mods download and upload hub for MCPE 1.21 and 1.26+.">
+  <meta name="keywords" content="Minecraft Bedrock addons, MCPE mods download, mcaddon, mcpack, BedrockHub, Minecraft PE addons">
+  <meta name="robots" content="index, follow">
+  <!-- Google Search Console Verification Tag yahan paste karein -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-hover: #1a2642;
+      --border: #243252;
+      --primary: #22c55e;
+      --primary-dark: #16a34a;
+      --accent: #38bdf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      background: rgba(19, 28, 49, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+    .nav-wrap {
+      max-width: 1150px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; gap: 0.75rem;
+      align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 0.6rem; }
+    .logo-box {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      display: grid; place-items: center; font-weight: 900; font-size: 1.2rem; color: #fff;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
+    }
+    .brand h1 { font-size: 1.25rem; letter-spacing: -0.3px; }
+    .brand span { font-size: 0.75rem; color: var(--primary); display: block; font-weight: 600; }
+    .btn {
+      border: none; border-radius: 10px; padding: 0.65rem 1.1rem;
+      font-weight: 600; font-size: 0.9rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      transition: 0.2s ease;
+    }
+    .btn-primary { background: var(--primary); color: #052e16; }
+    .btn-primary:hover { background: var(--primary-dark); color: #fff; transform: translateY(-1px); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--surface-hover); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.45rem 0.7rem; font-size: 0.8rem; }
+    .container { max-width: 1150px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+    .hero {
+      background: linear-gradient(135deg, #131c31 0%, #0f2922 100%);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 1.5rem; margin-bottom: 1.5rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    .hero h2 { font-size: 1.45rem; margin-bottom: 0.35rem; }
+    .hero p { color: var(--muted); font-size: 0.92rem; max-width: 600px; line-height: 1.45; }
+    .stats { display: flex; gap: 1rem; }
+    .stat-card {
+      background: rgba(11, 17, 32, 0.7); border: 1px solid var(--border);
+      padding: 0.75rem 1.1rem; border-radius: 12px; text-align: center; min-width: 95px;
+    }
+    .stat-card strong { display: block; font-size: 1.25rem; color: var(--primary); }
+    .stat-card small { color: var(--muted); font-size: 0.75rem; }
+    .controls {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 768px) { .controls { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .controls { grid-template-columns: 1fr; } }
+    input, select, textarea {
+      width: 100%; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.7rem 0.9rem; font-size: 0.9rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.15rem;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.15rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--primary); }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+    .badge {
+      font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.55rem;
+      border-radius: 6px; background: rgba(56, 189, 248, 0.14); color: var(--accent);
+    }
+    .badge.ver { background: rgba(34, 197, 94, 0.14); color: var(--primary); }
+    .badge.user { background: rgba(250, 204, 21, 0.15); color: #fde047; }
+    .card h3 { font-size: 1.1rem; margin-bottom: 0.35rem; }
+    .meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.65rem; }
+    .desc { font-size: 0.88rem; color: #cbd5e1; line-height: 1.45; margin-bottom: 1rem; }
+    .card-footer {
+      border-top: 1px solid var(--border); padding-top: 0.85rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+    .dl-info { font-size: 0.8rem; color: var(--muted); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
+      display: none; place-items: center; padding: 1rem; z-index: 100;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; width: 100%; max-width: 480px; padding: 1.4rem;
+      max-height: 92vh; overflow-y: auto;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;
+    }
+    .form-group { margin-bottom: 0.9rem; }
+    .form-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.35rem; font-weight: 600; }
+    .toast {
+      position: fixed; bottom: 1.25rem; right: 1.25rem;
+      background: #16a34a; color: #fff; padding: 0.8rem 1.2rem;
+      border-radius: 10px; font-weight: 600; font-size: 0.9rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      transform: translateY(120px); opacity: 0; transition: 0.3s ease; z-index: 200;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .empty { text-align: center; padding: 3rem 1rem; color: var(--muted); grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <div class="brand">
+      <div class="logo-box">B</div>
+      <div>
+        <h1>BedrockHub</h1>
+        <span>MCPE / Bedrock Addon Hub</span>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal()">+ Upload Addon</button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div>
+      <h2>Minecraft Bedrock Addons & Packs</h2>
+      <p>Download verified <code>.mcaddon</code>, <code>.mcpack</code>, and <code>.mcworld</code> files for Bedrock 1.21+ & 1.26+, or upload your own custom packs directly.</p>
+    </div>
+    <div class="stats">
+      <div class="stat-card">
+        <strong id="totalAddons">0</strong>
+        <small>Total Packs</small>
+      </div>
+      <div class="stat-card">
+        <strong id="totalDownloads">0</strong>
+        <small>Downloads</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <input type="text" id="searchInput" placeholder="Search addon name, creator, or keyword..." oninput="renderAddons()">
+    <select id="categoryFilter" onchange="renderAddons()">
+      <option value="all">All Categories</option>
+      <option value="Full Addon">Full Addon (.mcaddon)</option>
+      <option value="Behavior Pack">Behavior Pack</option>
+      <option value="Resource Pack">Resource Pack</option>
+      <option value="Machines & Tech">Machines & Tech</option>
+      <option value="Music & Audio">Music & Audio</option>
+    </select>
+    <select id="versionFilter" onchange="renderAddons()">
+      <option value="all">All Versions</option>
+      <option value="1.26+">Bedrock 1.26+</option>
+      <option value="1.21.100+">Bedrock 1.21.100+</option>
+      <option value="1.21.90+">Bedrock 1.21.90+</option>
+    </select>
+    <select id="sortFilter" onchange="renderAddons()">
+      <option value="newest">Sort: Newest</option>
+      <option value="popular">Sort: Most Downloaded</option>
+    </select>
+  </section>
+
+  <section class="grid" id="addonGrid"></section>
+</main>
+
+<div class="modal-backdrop" id="uploadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Upload Bedrock Addon</h3>
+      <button class="btn btn-outline" onclick="closeModal()" style="padding:0.35rem 0.7rem;">X</button>
+    </div>
+    <form id="uploadForm" onsubmit="handleUpload(event)">
+      <div class="form-group">
+        <label>Addon Title *</label>
+        <input type="text" id="titleInput" required placeholder="e.g. Super Piston 256 Push">
+      </div>
+      <div class="form-group">
+        <label>Creator Name *</label>
+        <input type="text" id="authorInput" required placeholder="e.g. CraftMaster">
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+        <div class="form-group">
+          <label>Category</label>
+          <select id="catInput">
+            <option value="Full Addon">Full Addon</option>
+            <option value="Behavior Pack">Behavior Pack</option>
+            <option value="Resource Pack">Resource Pack</option>
+            <option value="Machines & Tech">Machines & Tech</option>
+            <option value="Music & Audio">Music & Audio</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Bedrock Version</label>
+          <select id="verInput">
+            <option value="1.26+">1.26+</option>
+            <option value="1.21.100+">1.21.100+</option>
+            <option value="1.21.90+">1.21.90+</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description *</label>
+        <textarea id="descInput" rows="3" required placeholder="Features, recipes, or experimental toggles required..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Select Pack File (.mcaddon, .mcpack, .mcworld, .zip) *</label>
+        <input type="file" id="fileInput" accept=".mcaddon,.mcpack,.mcworld,.zip" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Publish Addon</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const DB_NAME = 'BedrockHubDB';
+  const STORE_NAME = 'addon_files';
+  const STORAGE_KEY = 'bedrockhub_addons_v1';
+
+  const DEFAULT_ADDONS = [
+    {
+      id: 'builtin-1',
+      title: 'Super Piston & Tunnel Builder',
+      author: 'BedrockTech',
+      category: 'Machines & Tech',
+      version: '1.26+',
+      description: 'Adds heavy-duty Super Pistons with 256-block push limit and automated tunnel boring mechanics for survival mining.',
+      fileName: 'Super_Piston_Tunnel_v1.26.mcaddon',
+      fileSize: '1.4 MB',
+      downloads: 1420,
+      createdAt: 1735600004000,
+      isUser: false
+    },
+    {
+      id: 'builtin-2',
+      title: 'Custom Jukebox Discs Collection',
+      author: 'NoteBlockStudio',
+      category: 'Music & Audio',
+      version: '1.21.100+',
+      description: 'Adds custom jukebox-compatible music discs with unique pixel art textures and stereo OGG audio support.',
+      fileName: 'Custom_Jukebox_Discs.mcpack',
+      fileSize: '3.2 MB',
+      downloads: 985,
+      createdAt: 1735600003000,
+      isUser: false
+    },
+    {
+      id: 'builtin-3',
+      title: 'Mechanical Rope Pulley & Elevator',
+      author: 'CreatePE',
+      category: 'Full Addon',
+      version: '1.21.90+',
+      description: 'Construct multi-block vertical elevators and movable platforms powered by rotational rope pulleys.',
+      fileName: 'Rope_Pulley_Addon.mcaddon',
+      fileSize: '2.1 MB',
+      downloads: 2150,
+      createdAt: 1735600002000,
+      isUser: false
+    },
+    {
+      id: 'builtin-4',
+      title: 'Connected Clear Glass & Clean UI',
+      author: 'PixelCraft',
+      category: 'Resource Pack',
+      version: '1.26+',
+      description: 'Borderless connected glass textures plus a crisp dark-mode inventory and HUD overhaul for mobile players.',
+      fileName: 'Clear_Glass_Clean_UI.mcpack',
+      fileSize: '890 KB',
+      downloads: 1760,
+      createdAt: 1735600001000,
+      isUser: false
+    }
+  ];
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveFileToDB(id, file) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put({ blob: file, name: file.name }, id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function getFileFromDB(id) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).get(id);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function deleteFileFromDB(id) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  function loadAddons() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_ADDONS));
+      return [...DEFAULT_ADDONS];
+    }
+    return JSON.parse(saved);
+  }
+
+  function saveAddons(list) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1048576).toFixed(2) + ' MB';
+  }
+
+  function uuidv4() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function openModal() { document.getElementById('uploadModal').classList.add('open'); }
+  function closeModal() { document.getElementById('uploadModal').classList.remove('open'); }
+
+  async function handleUpload(e) {
+    e.preventDefault();
+    const fileInput = document.getElementById('fileInput');
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    const id = 'user-' + Date.now();
+    await saveFileToDB(id, file);
+
+    const newAddon = {
+      id,
+      title: document.getElementById('titleInput').value.trim(),
+      author: document.getElementById('authorInput').value.trim(),
+      category: document.getElementById('catInput').value,
+      version: document.getElementById('verInput').value,
+      description: document.getElementById('descInput').value.trim(),
+      fileName: file.name,
+      fileSize: formatBytes(file.size),
+      downloads: 0,
+      createdAt: Date.now(),
+      isUser: true
+    };
+
+    const addons = loadAddons();
+    addons.unshift(newAddon);
+    saveAddons(addons);
+
+    document.getElementById('uploadForm').reset();
+    closeModal();
+    renderAddons();
+    showToast('Addon uploaded successfully!');
+  }
+
+  async function removeAddon(id) {
+    await deleteFileFromDB(id);
+    const addons = loadAddons().filter(a => a.id !== id);
+    saveAddons(addons);
+    renderAddons();
+    showToast('Addon deleted.');
+  }
+
+  async function downloadAddon(id) {
+    const addons = loadAddons();
+    const item = addons.find(a => a.id === id);
+    if (!item) return;
+
+    let blobToDownload = null;
+
+    if (item.isUser) {
+      const record = await getFileFromDB(id);
+      if (record && record.blob) {
+        blobToDownload = record.blob;
+      } else {
+        showToast('File not found in browser storage.');
+        return;
+      }
+    } else if (typeof JSZip !== 'undefined') {
+      const zip = new JSZip();
+      const packType = item.fileName.endsWith('.mcpack') ? 'resources' : 'data';
+      const manifest = {
+        format_version: 2,
+        header: {
+          name: item.title,
+          description: item.description,
+          uuid: uuidv4(),
+          version: [1, 0, 0],
+          min_engine_version: [1, 21, 90]
+        },
+        modules: [
+          {
+            type: packType,
+            uuid: uuidv4(),
+            version: [1, 0, 0]
+          }
+        ]
+      };
+      zip.file('manifest.json', JSON.stringify(manifest, null, 2));
+      blobToDownload = await zip.generateAsync({ type: 'blob' });
+    } else {
+      blobToDownload = new Blob([JSON.stringify({ name: item.title, author: item.author }, null, 2)], { type: 'application/json' });
+    }
+
+    const url = URL.createObjectURL(blobToDownload);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = item.fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    item.downloads += 1;
+    saveAddons(addons);
+    renderAddons();
+    showToast('Downloading ' + item.fileName);
+  }
+
+  function renderAddons() {
+    const addons = loadAddons();
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const cat = document.getElementById('categoryFilter').value;
+    const ver = document.getElementById('versionFilter').value;
+    const sort = document.getElementById('sortFilter').value;
+
+    document.getElementById('totalAddons').textContent = addons.length;
+    document.getElementById('totalDownloads').textContent = addons.reduce((s, a) => s + a.downloads, 0).toLocaleString();
+
+    let filtered = addons.filter(a => {
+      const matchText = a.title.toLowerCase().includes(q) || a.author.toLowerCase().includes(q) || a.description.toLowerCase().includes(q);
+      const matchCat = cat === 'all' || a.category === cat;
+      const matchVer = ver === 'all' || a.version === ver;
+      return matchText && matchCat && matchVer;
+    });
+
+    if (sort === 'popular') {
+      filtered.sort((a, b) => b.downloads - a.downloads);
+    } else {
+      filtered.sort((a, b) => b.createdAt - a.createdAt);
+    }
+
+    const grid = document.getElementById('addonGrid');
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="empty">No matching Bedrock addons found. Try changing filters or upload a new pack!</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(a => `
+      <article class="card">
+        <div>
+          <div class="badges">
+            <span class="badge">${a.category}</span>
+            <span class="badge ver">${a.version}</span>
+            ${a.isUser ? '<span class="badge user">Uploaded</span>' : ''}
+          </div>
+          <h3>${a.title}</h3>
+          <div class="meta">By <strong>${a.author}</strong> • ${a.fileSize}</div>
+          <p class="desc">${a.description}</p>
+        </div>
+        <div class="card-footer">
+          <span class="dl-info">⬇ ${a.downloads.toLocaleString()} downloads</span>
+          <div style="display:flex; gap:0.4rem;">
+            ${a.isUser ? `<button class="btn btn-danger" onclick="removeAddon('${a.id}')">Delete</button>` : ''}
+            <button class="btn btn-primary" onclick="downloadAddon('${a.id}')">Download</button>
+          </div>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  renderAddons();
+</script>
+</body>
+</html>
